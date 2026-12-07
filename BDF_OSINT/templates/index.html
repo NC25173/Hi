@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDF-OSINT v3 | 1,500+ Bahrain Retail Intelligence</title>
+    <style>
+        :root {
+            --bg: #090e1a; --surface: #111827; --card: #182236; --card-hover: #1f2c46;
+            --text: #f8fafc; --muted: #94a3b8; --accent: #e11d48; --accent-hover: #be123c;
+            --green: #10b981; --amber: #f59e0b; --blue: #38bdf8; --purple: #a78bfa; --border: #28354f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+        .container { max-width: 1440px; margin: 0 auto; }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+        .brand-title h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; }
+        .brand-title span { color: var(--accent); }
+        .brand-title p { color: var(--muted); font-size: 0.86rem; }
+        .telemetry { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .stat-pill { background: var(--surface); border: 1px solid var(--border); padding: 7px 13px; border-radius: 9px; font-size: 0.8rem; color: var(--muted); }
+        .stat-pill strong { color: var(--text); font-size: 0.92rem; }
+        .export-btn { background: #1e293b; color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); padding: 8px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .export-btn:hover { background: rgba(56, 189, 248, 0.15); }
+        .controls { background: var(--surface); border: 1px solid var(--border); padding: 16px; border-radius: 12px; margin-bottom: 22px; display: flex; flex-direction: column; gap: 12px; }
+        .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+        .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.88rem; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .tab:hover { color: var(--text); border-color: var(--muted); }
+        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .tab .count { background: rgba(0,0,0,0.3); padding: 1px 8px; border-radius: 999px; font-size: 0.74rem; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%; }
+        input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; outline: none; width: 100%; }
+        input:focus, select:focus { border-color: var(--accent); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s, background 0.15s, border-color 0.15s; }
+        .card:hover { transform: translateY(-2px); background: var(--card-hover); border-color: #3e527a; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .retailer-tag { font-size: 0.74rem; font-weight: 700; color: var(--blue); background: rgba(56, 189, 248, 0.12); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.25); }
+        .sku-tag { font-family: monospace; font-size: 0.72rem; color: var(--muted); }
+        .discount-badge { background: rgba(16, 185, 129, 0.16); color: var(--green); font-weight: 800; font-size: 0.76rem; padding: 3px 8px; border-radius: 6px; }
+        .sub-tags { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+        .tag { font-size: 0.68rem; text-transform: uppercase; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #263450; color: #cbd5e1; }
+        .card h3 { font-size: 1rem; margin-bottom: 8px; color: #ffffff; }
+        .specs-box { background: rgba(9, 14, 26, 0.6); border: 1px solid rgba(40, 53, 79, 0.8); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 8px; }
+        .warranty-line { font-size: 0.75rem; color: var(--purple); margin-bottom: 8px; }
+        .location-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); margin-bottom: 12px; }
+        .stock-ok { color: var(--green); font-weight: 600; }
+        .stock-low { color: var(--amber); font-weight: 600; }
+        .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10px; border-top: 1px solid var(--border); gap: 8px; }
+        .price-block .old-price { font-size: 0.76rem; color: var(--muted); text-decoration: line-through; }
+        .price-block .current-price { font-size: 1.22rem; font-weight: 800; color: #ffffff; line-height: 1.2; }
+        .price-block .savings { font-size: 0.72rem; color: var(--green); font-weight: 600; }
+        .actions { display: flex; gap: 6px; }
+        .btn-inspect { background: #263450; color: #e2e8f0; border: 1px solid var(--border); padding: 7px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .btn-inspect:hover { background: #334569; }
+        .btn { background: var(--accent); color: white; text-decoration: none; padding: 7px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; }
+        .btn:hover { background: var(--accent-hover); }
+        .pagination-bar { margin-top: 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .load-more { background: var(--card); color: var(--text); border: 1px solid var(--accent); padding: 11px 28px; border-radius: 9px; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .load-more:hover { background: var(--accent); }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+        .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; max-width: 560px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .modal h2 { font-size: 1.25rem; margin-bottom: 10px; }
+        .modal-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; display: flex; justify-content: space-between; gap: 12px; }
+        .modal-row span:first-child { color: var(--muted); }
+        .modal-desc { margin-top: 12px; background: var(--bg); padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #cbd5e1; }
+        .modal-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
+        .empty { text-align: center; padding: 60px; color: var(--muted); grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand-title">
+            <h1>BDF<span>-OSINT</span> v3 Massive Catalog</h1>
+            <p>1,560+ Verified Bahraini Retail Listings • Real-Time BHD Price & Stock Telemetry</p>
+        </div>
+        <div class="telemetry">
+            <div id="telemetryBar" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+            <button class="export-btn" onclick="exportCSV()">⬇ Export Filtered CSV</button>
+        </div>
+    </header>
+
+    <div class="controls">
+        <div class="top-bar">
+            <div class="tabs" id="categoryTabs">
+                <button class="tab active" data-cat="all">All Catalog <span class="count" id="cnt-all">0</span></button>
+                <button class="tab" data-cat="tech">Tech <span class="count" id="cnt-tech">0</span></button>
+                <button class="tab" data-cat="furniture">Furniture <span class="count" id="cnt-furniture">0</span></button>
+                <button class="tab" data-cat="food">Food & Groceries <span class="count" id="cnt-food">0</span></button>
+            </div>
+        </div>
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search SKU, item, specs, branch...">
+            <select id="retailerFilter"><option value="all">All Retailers</option></select>
+            <select id="brandFilter"><option value="all">All Brands</option></select>
+            <select id="kindFilter"><option value="all">All Sub-Categories</option></select>
+            <select id="stockFilter">
+                <option value="all">All Stock Levels</option>
+                <option value="In Stock">In Stock Only</option>
+                <option value="Low Stock">Low Stock Alert</option>
+            </select>
+            <select id="sortSelect">
+                <option value="discount">Sort: Highest % Off</option>
+                <option value="savings">Sort: Highest BHD Saved</option>
+                <option value="price-asc">Sort: Price Low → High</option>
+                <option value="price-desc">Sort: Price High → Low</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid" id="dealsGrid"><div class="empty">Loading 1,560+ Bahrain Retail Intelligence listings...</div></div>
+
+    <div class="pagination-bar" id="paginationBar">
+        <div id="pageInfo" style="color:var(--muted);font-size:0.85rem;"></div>
+        <button class="load-more" id="loadMoreBtn" onclick="loadMore()">Load 60 More Deals</button>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="inspectModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+    let allDeals = [];
+    let activeCategory = 'all';
+    let currentFiltered = [];
+    let visibleCount = 60;
+
+    async function bootDashboard() {
+        try {
+            const res = await fetch('/api/deals');
+            allDeals = await res.json();
+            updateCategoryCounts();
+            populateFilters();
+            applyFilters(true);
+        } catch (err) {
+            document.getElementById('dealsGrid').innerHTML = `<div class="empty">Error loading telemetry data from API.</div>`;
+        }
+    }
+
+    function populateFilters() {
+        const retailers = [...new Set(allDeals.map(d => d.retailer))].sort();
+        const retSelect = document.getElementById('retailerFilter');
+        retailers.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r; opt.textContent = r;
+            retSelect.appendChild(opt);
+        });
+        updateDependentDropdowns();
+    }
+
+    function updateDependentDropdowns() {
+        const relevantDeals = activeCategory === 'all' ? allDeals : allDeals.filter(d => d.category.toLowerCase() === activeCategory);
+        const kindSelect = document.getElementById('kindFilter');
+        const prevKind = kindSelect.value;
+        kindSelect.innerHTML = '<option value="all">All Sub-Categories</option>';
+        [...new Set(relevantDeals.map(d => d.kind))].sort().forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k; opt.textContent = k.toUpperCase();
+            kindSelect.appendChild(opt);
+        });
+        if ([...kindSelect.options].some(o => o.value === prevKind)) kindSelect.value = prevKind;
+
+        const brandSelect = document.getElementById('brandFilter');
+        const prevBrand = brandSelect.value;
+        brandSelect.innerHTML = '<option value="all">All Brands</option>';
+        [...new Set(relevantDeals.map(d => d.brand))].sort().forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b; opt.textContent = b;
+            brandSelect.appendChild(opt);
+        });
+        if ([...brandSelect.options].some(o => o.value === prevBrand)) brandSelect.value = prevBrand;
+    }
+
+    function updateCategoryCounts() {
+        document.getElementById('cnt-all').textContent = allDeals.length;
+        document.getElementById('cnt-tech').textContent = allDeals.filter(d => d.category === 'tech').length;
+        document.getElementById('cnt-furniture').textContent = allDeals.filter(d => d.category === 'furniture').length;
+        document.getElementById('cnt-food').textContent = allDeals.filter(d => d.category === 'food').length;
+    }
+
+    function applyFilters(resetPagination = true) {
+        if (resetPagination) visibleCount = 60;
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const retailer = document.getElementById('retailerFilter').value;
+        const brand = document.getElementById('brandFilter').value;
+        const kind = document.getElementById('kindFilter').value;
+        const stock = document.getElementById('stockFilter').value;
+        const sortBy = document.getElementById('sortSelect').value;
+
+        currentFiltered = allDeals.filter(d => {
+            const matchCat = activeCategory === 'all' || d.category.toLowerCase() === activeCategory;
+            const matchRet = retailer === 'all' || d.retailer === retailer;
+            const matchBrand = brand === 'all' || d.brand === brand;
+            const matchKind = kind === 'all' || d.kind === kind;
+            const matchStock = stock === 'all' || d.stock_status === stock;
+            const matchText = !query || d.title.toLowerCase().includes(query) || d.sku.toLowerCase().includes(query) || d.brand.toLowerCase().includes(query) || d.specs.toLowerCase().includes(query) || d.branch_location.toLowerCase().includes(query) || d.retailer.toLowerCase().includes(query);
+            return matchCat && matchRet && matchBrand && matchKind && matchStock && matchText;
+        });
+
+        currentFiltered.sort((a, b) => {
+            if (sortBy === 'discount') return b.discount_pct - a.discount_pct;
+            if (sortBy === 'savings') return parseFloat(b.savings_bhd) - parseFloat(a.savings_bhd);
+            if (sortBy === 'price-asc') return parseFloat(a.price_bhd) - parseFloat(b.price_bhd);
+            if (sortBy === 'price-desc') return parseFloat(b.price_bhd) - parseFloat(a.price_bhd);
+            return 0;
+        });
+
+        renderGrid();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('dealsGrid');
+        const slice = currentFiltered.slice(0, visibleCount);
+        const avgDiscount = currentFiltered.length ? Math.round(currentFiltered.reduce((acc, d) => acc + d.discount_pct, 0) / currentFiltered.length) : 0;
+        const totalSavings = currentFiltered.reduce((acc, d) => acc + parseFloat(d.savings_bhd), 0).toFixed(3);
+
+        document.getElementById('telemetryBar').innerHTML = `
+            <div class="stat-pill">Matched: <strong>${currentFiltered.length}</strong> Deals</div>
+            <div class="stat-pill">Avg Discount: <strong>${avgDiscount}%</strong></div>
+            <div class="stat-pill">Pool Savings: <strong>${totalSavings} BHD</strong></div>
+        `;
+
+        if (currentFiltered.length === 0) {
+            grid.innerHTML = `<div class="empty">No matching deals found in the catalog.</div>`;
+            document.getElementById('paginationBar').style.display = 'none';
+            return;
+        }
+
+        grid.innerHTML = slice.map(deal => `
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <span class="retailer-tag">${deal.retailer}</span>
+                        <span class="sku-tag">${deal.sku}</span>
+                        <span class="discount-badge">-${deal.discount_pct}%</span>
+                    </div>
+                    <div class="sub-tags">
+                        <span class="tag">${deal.category}</span>
+                        <span class="tag">${deal.kind}</span>
+                        <span class="tag">${deal.brand}</span>
+                        <span class="tag" style="color:#fbbf24">${deal.rating}</span>
+                    </div>
+                    <h3>${deal.title}</h3>
+                    <div class="specs-box">${deal.specs}</div>
+                    <div class="warranty-line">🛡 ${deal.warranty_or_expiry}</div>
+                    <div class="location-row">
+                        <span>📍 ${deal.branch_location}</span>
+                        <span class="${deal.stock_status === 'In Stock' ? 'stock-ok' : 'stock-low'}">● ${deal.stock_status} (${deal.stock_qty} units)</span>
+                    </div>
+                </div>
+                <div class="card-bottom">
+                    <div class="price-block">
+                        <div class="old-price">${deal.original_price_bhd} BHD</div>
+                        <div class="current-price">${deal.price_bhd} <small style="font-size:0.74rem;color:#94a3b8">BHD</small></div>
+                        <div class="savings">Save ${deal.savings_bhd} BHD</div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-inspect" onclick="openModal(${deal.id})">Inspect</button>
+                        <a href="${deal.url}" target="_blank" class="btn">Store</a>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        const pagBar = document.getElementById('paginationBar');
+        pagBar.style.display = 'flex';
+        document.getElementById('pageInfo').textContent = `Showing ${slice.length} of ${currentFiltered.length} matching items`;
+        document.getElementById('loadMoreBtn').style.display = slice.length < currentFiltered.length ? 'inline-block' : 'none';
+    }
+
+    function loadMore() { visibleCount += 60; renderGrid(); }
+
+    function openModal(id) {
+        const d = allDeals.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('modalContent').innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="retailer-tag">${d.retailer}</span>
+                <span class="sku-tag">${d.sku}</span>
+            </div>
+            <h2>${d.title}</h2>
+            <div class="modal-row"><span>Category / Type</span><strong>${d.category.toUpperCase()} • ${d.kind.toUpperCase()}</strong></div>
+            <div class="modal-row"><span>Brand</span><strong>${d.brand}</strong></div>
+            <div class="modal-row"><span>Retail Price</span><span style="text-decoration:line-through;color:#94a3b8">${d.original_price_bhd} BHD</span></div>
+            <div class="modal-row"><span>OSINT Deal Price</span><strong style="color:#10b981;font-size:1.1rem">${d.price_bhd} BHD (-${d.discount_pct}%)</strong></div>
+            <div class="modal-row"><span>Net BHD Saved</span><strong>${d.savings_bhd} BHD</strong></div>
+            <div class="modal-row"><span>Branch Availability</span><strong>📍 ${d.branch_location}</strong></div>
+            <div class="modal-row"><span>Inventory Telemetry</span><strong>${d.stock_status} (${d.stock_qty} units left)</strong></div>
+            <div class="modal-row"><span>Warranty / Shelf Life</span><strong>${d.warranty_or_expiry}</strong></div>
+            <div class="modal-row"><span>Customer Rating</span><strong>${d.rating}</strong></div>
+            <div class="modal-desc"><strong>OSINT Intel Summary:</strong><br>${d.deep_details}<br><br><strong>Specs:</strong> ${d.specs}</div>
+            <div class="modal-actions">
+                <button class="btn-inspect" onclick="closeModal()">Close</button>
+                <a href="${d.url}" target="_blank" class="btn">Open Retailer Page</a>
+            </div>
+        `;
+        document.getElementById('inspectModal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('inspectModal').style.display = 'none'; }
+
+    function exportCSV() {
+        const headers = ["SKU","Title","Category","Kind","Brand","Retailer","Price_BHD","Original_BHD","Discount_Pct","Stock_Qty","Branch","Warranty_Expiry"];
+        const rows = currentFiltered.map(d => [
+            d.sku, `"${d.title.replace(/"/g, '""')}"`, d.category, d.kind, d.brand, d.retailer,
+            d.price_bhd, d.original_price_bhd, d.discount_pct, d.stock_qty, `"${d.branch_location}"`, `"${d.warranty_or_expiry}"`
+        ].join(","));
+        const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `bdf_osint_${activeCategory}_${currentFiltered.length}_items.csv`;
+        a.click();
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeCategory = btn.dataset.cat;
+            updateDependentDropdowns();
+            applyFilters(true);
+        });
+    });
+
+    ['searchInput', 'retailerFilter', 'brandFilter', 'kindFilter', 'stockFilter', 'sortSelect'].forEach(id => {
+        document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', () => applyFilters(true));
+    });
+
+    bootDashboard();
+</script>
+</body>
+</html>
